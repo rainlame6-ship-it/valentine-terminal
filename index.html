@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>System Message: Babydon</title>
+<style>
+  body { background:#0a0a0a;color:#00ff41;font-family:'Courier New',monospace;
+         display:flex;align-items:center;justify-content:center;height:100vh;margin:0;overflow:hidden;}
+  #terminal { width:80%;max-width:600px;background:#000;padding:20px;border:1px solid #333;
+             box-shadow:0 0 20px rgba(0,255,65,0.2);border-radius:5px; }
+  .input-area { margin-top:20px; display:none; }
+  .choices { margin-top:12px; display:flex; gap:12px; }
+  .choice {
+    color:#00bfa5; text-decoration:none; border-bottom:2px solid transparent;
+    padding:6px 10px; display:inline-block; cursor:pointer;
+  }
+  .choice:hover{ color:#fff; border-bottom-color:#00bfa5; }
+  .btn-yes { color:#ff4b2b; border-bottom-color:transparent; }
+  .cursor { display:inline-block;width:10px;background:#00ff41;animation:blink 1s infinite; }
+  @keyframes blink { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+  .heart { color:#ff4b2b;font-size:3rem; display:none; margin-top:20px; text-align:center; }
+</style>
+</head>
+<body>
+  <div id="terminal">
+    <div id="output"></div>
+
+    <div class="input-area" id="inputArea" aria-hidden="true">
+      <span id="promptText">&gt; </span>
+      <div class="choices" id="choices" role="group" aria-label="answer choices">
+        <a href="#" class="choice btn-yes" id="yesLink">Yes</a>
+        <a href="#" class="choice" id="noLink">No</a>
+      </div>
+    </div>
+
+    <div class="heart" id="finalHeart">❤️</div>
+  </div>
+
+<script>
+  const output = document.getElementById('output');
+  const inputArea = document.getElementById('inputArea');
+  const choices = document.getElementById('choices');
+  const yesLink = document.getElementById('yesLink');
+  const noLink = document.getElementById('noLink');
+  const finalHeart = document.getElementById('finalHeart');
+
+  const lines = [
+    "Initializing heart.exe...",
+    "Loading memories...",
+    "Calculating compatibility...",
+    "Result: 100% Match Found.",
+    "------------------------------------",
+    "Will you be my Valentine, babydon? (yes/no)"
+  ];
+
+  let lineIndex = 0;
+
+  function typeLine() {
+    if (lineIndex < lines.length) {
+      const div = document.createElement('div');
+      output.appendChild(div);
+      let charIndex = 0;
+      const currentLine = lines[lineIndex];
+
+      const interval = setInterval(() => {
+        div.innerHTML += currentLine[charIndex];
+        charIndex++;
+        if (charIndex === currentLine.length) {
+          clearInterval(interval);
+          lineIndex++;
+          setTimeout(typeLine, 600);
+        }
+      }, 50);
+    } else {
+      // Show clickable choices when typing is done
+      inputArea.style.display = 'block';
+      inputArea.setAttribute('aria-hidden', 'false');
+      // Focus the first choice for keyboard users
+      yesLink.focus();
+    }
+  }
+
+  function handleAnswer(val) {
+    // echo the answer
+    const echoDiv = document.createElement('div');
+    echoDiv.style.marginTop = '10px';
+    echoDiv.style.color = (val.toLowerCase() === 'yes') ? 'white' : '#666';
+    echoDiv.innerText = `> ${val}`;
+    output.appendChild(echoDiv);
+
+    if (val.toLowerCase() === 'yes') {
+      const success = document.createElement('div');
+      success.style.color = '#ff4b2b';
+      success.innerText = '[SYSTEM] COMPILING LOVE... Success.';
+      output.appendChild(success);
+
+      const msg = document.createElement('div');
+      msg.style.color = '#ff4b2b';
+      msg.innerText = "I knew you'd say yes. See you on the 14th!";
+      output.appendChild(msg);
+
+      inputArea.style.display = 'none';
+      inputArea.setAttribute('aria-hidden', 'true');
+      finalHeart.style.display = 'block';
+    } else {
+      const err = document.createElement('div');
+      err.style.color = 'yellow';
+      err.innerText = "[ERROR] 'No' not found in database. Try again.";
+      output.appendChild(err);
+      // keep choices visible so the user can try again
+      yesLink.focus();
+    }
+
+    // Scroll terminal to bottom
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  yesLink.addEventListener('click', function(e) {
+    e.preventDefault();
+    handleAnswer('yes');
+  });
+
+  noLink.addEventListener('click', function(e) {
+    e.preventDefault();
+    handleAnswer('no');
+  });
+
+  // Keyboard support: left/right and Enter
+  choices.addEventListener('keydown', function(e) {
+    const focusable = [yesLink, noLink];
+    const index = focusable.indexOf(document.activeElement);
+    if (e.key === 'ArrowRight' || e.key === 'Tab') {
+      e.preventDefault();
+      focusable[(index + 1) % focusable.length].focus();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      focusable[(index - 1 + focusable.length) % focusable.length].focus();
+    } else if (e.key === 'Enter' && document.activeElement) {
+      document.activeElement.click();
+    }
+  });
+
+  window.onload = typeLine;
+</script>
+</body>
+</html>
